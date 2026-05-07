@@ -1,0 +1,210 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Autism Prediction</title>
+
+    <style>
+        body {
+            font-family: Arial, sans-serif;
+            background: #f6f6f6;
+            margin: 0;
+            padding: 0;
+        }
+        .container {
+            width: 90%;
+            max-width: 900px;
+            margin: 20px auto;
+            background: white;
+            padding: 20px;
+            border-radius: 10px;
+            box-shadow: 0 0 10px #ccc;
+        }
+        input, select {
+            width: 100%;
+            padding: 10px;
+            margin-top: 8px;
+            border-radius: 6px;
+            border: 1px solid #999;
+        }
+        .question-card {
+            background: #f2f2f2;
+            padding: 15px;
+            margin-top: 15px;
+            border-radius: 8px;
+        }
+        .btn {
+            background: #007bff;
+            color: white;
+            padding: 12px 20px;
+            border: none;
+            margin-top: 20px;
+            border-radius: 6px;
+            cursor: pointer;
+            width: 100%;
+            font-size: 18px;
+        }
+        .btn:hover { background: #0056b3; }
+
+        .result {
+            font-size: 22px;
+            color: blue;
+            margin-top: 20px;
+            text-align: center;
+        }
+    </style>
+
+</head>
+<body style="background: #0f172a;">
+
+<div class="container">
+
+    <h2>Autism Prediction</h2>
+
+    <label>Age</label>
+    <input type="number" id="age">
+
+    <label>Sex</label>
+    <select id="sex">
+        <option value="m">Male</option>
+        <option value="f">Female</option>
+    </select>
+
+    <label>Jaundice</label>
+    <select id="jaundice">
+        <option value="no">No</option>
+        <option value="yes">Yes</option>
+    </select>
+
+    <label>Family ASD</label>
+    <select id="family_asd">
+        <option value="no">No</option>
+        <option value="yes">Yes</option>
+    </select>
+
+    <label>Upload Video</label>
+    <input type="file" id="video" accept="video/*">
+
+    <h3>Questions</h3>
+
+    <div id="questions-container"></div>
+
+    <button class="btn" onclick="sendData()">Predict Autism</button>
+
+    <div class="result" id="resultBox">Result: </div>
+
+</div>
+
+<script>
+const questions = [
+    "I prefer to do things with others rather than on my own",
+    "I prefer to do things the same way over and over again",
+    "If I try to imagine something, I find it very easy to create a picture in my mind",
+    "I frequently get so strongly absorbed in one thing that I lose sight of other things",
+    "I often notice small sounds when others do not",
+    "I usually notice car number plates or similar strings of information",
+    "Other people frequently tell me that what I’ve said is impolite",
+    "When I’m reading a story, I can easily imagine what characters look like",
+    "I am fascinated by dates",
+    "I can keep track of several people’s conversations",
+    "I find social situations easy",
+    "I tend to notice details others do not",
+    "I would rather go to a library than a party",
+    "I find making up stories easy",
+    "I am drawn more to people than things",
+    "I have strong interests and get upset if I can't pursue them",
+    "I enjoy social chit-chat",
+    "Others find it hard to talk when I talk",
+    "I am fascinated by numbers",
+    "I find it difficult to understand character intentions",
+    "I don’t enjoy reading fiction",
+    "I find it hard to make new friends",
+    "I notice patterns all the time",
+    "I prefer theatre to museum",
+    "Routine changes don’t upset me",
+    "I don’t know how to keep conversation going",
+    "I can read between the lines easily",
+    "I focus on whole picture, not details",
+    "I am not good at remembering phone numbers",
+    "I don’t notice small appearance changes",
+    "I know if someone is bored",
+    "I can do more than one thing at once",
+    "I don’t know when to speak on phone",
+    "I enjoy doing things spontaneously",
+    "I am the last to understand jokes",
+    "I understand feelings by looking at faces",
+    "I switch tasks quickly",
+    "I am good at social chit-chat",
+    "I talk about same thing repeatedly",
+    "I enjoyed pretend games as a child",
+    "I like collecting categories of items",
+    "I find it hard to imagine being someone else",
+    "I plan activities carefully",
+    "I enjoy social occasions",
+    "I find it difficult to understand intentions",
+    "New situations make me anxious",
+    "I enjoy meeting new people",
+    "I am a good diplomat",
+    "I am not good at remembering birthdays",
+    "I easily play pretend games with children"
+];
+
+const container = document.getElementById("questions-container");
+
+questions.forEach((q, index) => {
+    const div = document.createElement("div");
+    div.className = "question-card";
+    div.innerHTML = `
+        <p><b>Q${index + 1}:</b> ${q}</p>
+        <label><input type="radio" name="q${index}" value="1" checked> Definitely Agree</label><br>
+        <label><input type="radio" name="q${index}" value="2"> Slightly Agree</label><br>
+        <label><input type="radio" name="q${index}" value="3"> Slightly Disagree</label><br>
+        <label><input type="radio" name="q${index}" value="4"> Definitely Disagree</label>
+    `;
+    container.appendChild(div);
+});
+
+// ------------ SEND DATA ---------------
+async function sendData() {
+    const age = document.getElementById("age").value;
+    const sex = document.getElementById("sex").value;
+    const jaundice = document.getElementById("jaundice").value;
+    const family_asd = document.getElementById("family_asd").value;
+    const video = document.getElementById("video").files[0];
+
+    if (!video) {
+        alert("Please select a video");
+        return;
+    }
+
+    let answers = [];
+    for (let i = 0; i < 50; i++) {
+        const val = document.querySelector(`input[name="q${i}"]:checked`).value;
+        answers.push(parseInt(val));
+    }
+
+    let formData = new FormData();
+    formData.append("age", age);
+    formData.append("sex", sex);
+    formData.append("jaundice", jaundice);
+    formData.append("family_asd", family_asd);
+    formData.append("answers", JSON.stringify(answers));
+    formData.append("video", video);
+
+    // Change your backend URL here:
+    const url = "http://127.0.0.1:8000/myapp/predict_autism_video/";
+
+    const response = await fetch(url, {
+        method: "POST",
+        body: formData
+    });
+
+    const result = await response.json();
+    document.getElementById("resultBox").innerHTML =
+        "Result: " + (result.prediction || "No result");
+}
+</script>
+
+</body>
+</html>
